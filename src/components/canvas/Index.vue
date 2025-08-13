@@ -1,5 +1,5 @@
 <template>
-  <canvas ref="canvasRef" style="width: 100%; height: 100%;" :width="width" :height="height"></canvas>
+  <canvas ref="canvasRef" style="width: 100%; height: 100%; display: block !important;" :width="width" :height="height">&nbsp;</canvas>
 </template>
 
 <script lang="ts" setup>
