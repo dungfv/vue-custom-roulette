@@ -41,7 +41,6 @@
 
 <script lang="ts" setup>
   import { onMounted, ref, watch } from 'vue'
-  import WebFont from 'webfontloader'
   import RotationContainer from './RotationContainer.vue'
   import WheelCanvas from './../canvas/Index.vue'
   
@@ -50,6 +49,7 @@
   const START_SPINNING_TIME = 2600;
   const CONTINUE_SPINNING_TIME = 750;
   const STOP_SPINNING_TIME = 8000;
+  const FONT_LOAD_TIMEOUT = 1000;
   import {
     DEFAULT_BACKGROUND_COLORS,
     DEFAULT_FONT_FAMILY,
@@ -196,24 +196,25 @@
       }
     }
 
-    if (fontsToFetch?.length > 0) {
-      try {
-        WebFont.load({
-          google: {
-            families: Array.from(new Set(fontsToFetch.filter((font) => !!font))),
-          },
-          timeout: 1000,
-          fontactive() {
-            rouletteUpdater.value = !rouletteUpdater.value
-          },
-          active() {
-            isFontLoaded.value = true
-            rouletteUpdater.value = !rouletteUpdater.value
-          },
-        });
-      } catch (err) {
-        console.log('Error loading webfonts:', err);
-      }
+    // Only wait for fonts the host page already declares (e.g. via <link> or @font-face).
+    // Nothing is fetched from third parties; undeclared fonts resolve immediately and the
+    // canvas falls back to the next available font.
+    if (fontsToFetch?.length > 0 && typeof document !== 'undefined' && 'fonts' in document) {
+      const families = Array.from(new Set(fontsToFetch.filter((font) => !!font)));
+      const loads = families.map((family) =>
+        document.fonts.load(`16px "${family}"`).catch((err) => {
+          console.warn(`vue-custom-roulette: failed to load font "${family}"`, err);
+        })
+      );
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<void>((resolve) => {
+        timeoutId = setTimeout(resolve, FONT_LOAD_TIMEOUT);
+      });
+      Promise.race([Promise.allSettled(loads), timeout]).finally(() => {
+        clearTimeout(timeoutId);
+        isFontLoaded.value = true
+        rouletteUpdater.value = !rouletteUpdater.value
+      });
     } else {
       isFontLoaded.value = true
     }

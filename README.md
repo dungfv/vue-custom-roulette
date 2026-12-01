@@ -27,6 +27,11 @@
 - Multiple consecutive spins (see [Multi Spin](#multi-spin))
 - Compatible with TypeScript
 
+## 0.1.0 — Breaking changes
+
+- **No automatic Google Fonts loading.** The bundled `webfontloader` was removed; the library no longer requests anything from fonts.googleapis.com or other font services. Load custom fonts yourself (e.g. a `<link>` to Google Fonts or your own `@font-face`) and the wheel will wait for them via the CSS Font Loading API.
+- **Default font is now `'Helvetica, Arial'`** (previously `'Nunito'`), matching the documented default.
+
 ## Install
     $ npm install vue-custom-roulette
 
@@ -77,7 +82,7 @@ export default () => (
 | innerBorderWidth                | `number`           | 0                         | Width of the roulette's inner border line (0 represents no inner border line)                                                  |
 | radiusLineColor                 | `string`           | 'black'                   | Color of the radial lines that separate each option                                                 |
 | radiusLineWidth                 | `number`           | 5                         | Width of the radial lines that separate each option (0 represents no radial lines)                                          |
-| fontFamily                      | `string`           | 'Helvetica, Arial'        | Global font family of the option string. Non-Web safe fonts are fetched from https://fonts.google.com/. All available fonts can be found there.            |
+| fontFamily                      | `string`           | 'Helvetica, Arial'        | Global font family of the option string. Custom (non web-safe) fonts are not downloaded by this library: they must already be loaded on the page, e.g. via a `<link>` or `@font-face`. The wheel waits up to 1s for them, then falls back. |
 | fontSize                        | `number`           | 20                        | Global font size of the option string                            |
 | fontWeight                      | `number | string`  | 'bold'                    | Global font weight of the option string                          |
 | fontStyle                       | `string`           | 'normal'                  | Global font style of the option string                           |
@@ -125,7 +130,7 @@ interface StyleType {
 |-----------------|-------------------|---------------------------|--------------------------------------------------------------------|
 | backgroundColor | `string`          | 'darkgrey' or 'lightgrey' | Background color for option                                        |
 | textColor       | `string`          | 'black'                   | Text color                                                         |
-| fontFamily      | `string`          | 'Helvetica, Arial'        | String containing text font and its fallbacks separated by commas  |
+| fontFamily      | `string`          | 'Helvetica, Arial'        | String containing text font and its fallbacks separated by commas. Custom fonts must already be loaded on the page (e.g. via a `<link>` or `@font-face`) |
 | fontSize        | `number`          | 20                        | Font size number                                                   |
 | fontWeight      | `number | string` | 'bold'                    | Font weight string or number                                       |
 | fontStyle       | `string`          | 'normal'                  | Font style string                                                  |
